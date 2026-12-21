@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback  } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import AdminNavbar from './AdminNavbar';
 import api from '../../api/api';
@@ -18,29 +18,33 @@ function DocumentManagement() {
   });
   const navigate = useNavigate();
 
+  const fetchDocuments = useCallback(async () => {
+    try {
+      const response = await api.get('/api/admin/documents', {
+        params: filters
+      });
+
+      setDocuments(Array.isArray(response.data) ? response.data : []);
+    } catch (err) {
+      setError('Failed to load documents');
+      console.error('Error:', err);
+      setDocuments([]);
+    } finally {
+      setLoading(false);
+    }
+  }, [filters]);
+
   useEffect(() => {
     const admin = JSON.parse(localStorage.getItem('admin') || '{}');
+
     if (!admin.id) {
       navigate('/admin/login');
       return;
     }
 
     fetchDocuments();
-  }, [navigate, filters]);
+  }, [navigate, fetchDocuments]);
 
-  const fetchDocuments = async () => {
-    try {
-      const response = await api.get('/api/admin/documents', { params: filters });
-      // Ensure we always have an array, even if the API returns null or undefined
-      setDocuments(Array.isArray(response.data) ? response.data : []);
-    } catch (err) {
-      setError('Failed to load documents');
-      console.error('Error:', err);
-      setDocuments([]); // Reset to empty array on error
-    } finally {
-      setLoading(false);
-    }
-  };
 
   const handleSort = (column) => {
     setFilters(prev => ({
@@ -67,7 +71,7 @@ function DocumentManagement() {
   const filteredDocuments = Array.isArray(documents) ? documents.filter(doc => {
     if (!doc) return false;
     return doc.fileName?.toLowerCase().includes(search.toLowerCase() || '') ||
-           doc.userEmail?.toLowerCase().includes(search.toLowerCase() || '');
+      doc.userEmail?.toLowerCase().includes(search.toLowerCase() || '');
   }) : [];
 
   return (

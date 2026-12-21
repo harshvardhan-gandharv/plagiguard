@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback  } from 'react';
 import { useNavigate } from 'react-router-dom';
 import AdminNavbar from './AdminNavbar';
 import api from '../../api/api';
@@ -15,29 +15,33 @@ function UserManagement() {
   });
   const navigate = useNavigate();
 
-  useEffect(() => {
-    const admin = JSON.parse(localStorage.getItem('admin') || '{}');
-    if (!admin.id) {
-      navigate('/admin/login');
-      return;
-    }
+  const fetchUsers = useCallback(async () => {
+  try {
+    const response = await api.get('/api/admin/pgusers', {
+      params: filters
+    });
 
-    fetchUsers();
-  }, [navigate, filters]);
+    setUsers(Array.isArray(response.data) ? response.data : []);
+  } catch (err) {
+    setError('Failed to load users');
+    console.error('Error:', err);
+    setUsers([]);
+  } finally {
+    setLoading(false);
+  }
+}, [filters]);
 
-  const fetchUsers = async () => {
-    try {
-      const response = await api.get('/api/admin/pgusers', { params: filters });
-      // Ensure we always have an array, even if the API returns null or undefined
-      setUsers(Array.isArray(response.data) ? response.data : []);
-    } catch (err) {
-      setError('Failed to load users');
-      console.error('Error:', err);
-      setUsers([]); // Reset to empty array on error
-    } finally {
-      setLoading(false);
-    }
-  };
+useEffect(() => {
+  const admin = JSON.parse(localStorage.getItem('admin') || '{}');
+
+  if (!admin.id) {
+    navigate('/admin/login');
+    return;
+  }
+
+  fetchUsers();
+}, [navigate, fetchUsers]);
+
 
   const handleSort = (column) => {
     setFilters(prev => ({
