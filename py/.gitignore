@@ -1,3 +1,6 @@
 # Python virtual environment
 ai_detector/venv/
 /.venv-ai
+
+# Local AI service startup file
+start-ai-service.bat
