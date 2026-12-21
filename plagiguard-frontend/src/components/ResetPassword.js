@@ -32,7 +32,7 @@ function ResetPassword() {
     setLoading(true);
     try {
       const token = searchParams.get('token');
-      const response = await api.post('/users/reset-password', {
+      await api.post('/users/reset-password', {
         token,
         password: formData.password
       });

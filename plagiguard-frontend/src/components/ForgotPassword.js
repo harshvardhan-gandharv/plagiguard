@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../api/api';
@@ -11,7 +12,7 @@ function ForgotPassword() {
     e.preventDefault();
     setLoading(true);
     try {
-      const response = await api.post('/users/forgot-password', { email });
+      await api.post('/users/forgot-password', { email });
       setMessage({
         text: 'Password reset link has been sent to your email.',
         type: 'success'

@@ -2,7 +2,7 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import logo from '../logo/plagiguard.png';
-import { Navbar as RBNavbar, Nav, Container, NavDropdown } from 'react-bootstrap';
+import { Navbar as RBNavbar, Nav, Container } from 'react-bootstrap';
 
 
 function Navbar() {
