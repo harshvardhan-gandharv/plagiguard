@@ -5,4 +5,5 @@ build/
 *.log
 
 
-/.env
+# Ignore all .env files (including .env.local, .env.development, etc.)
+.env*
