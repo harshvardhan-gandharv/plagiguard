@@ -1,3 +1,5 @@
+import os
+import secrets
 from flask import Flask, request, jsonify
 from transformers import AutoTokenizer, AutoModelForSequenceClassification
 import torch
@@ -11,6 +13,23 @@ RETRY_DELAY = 1  # seconds
 REQUEST_TIMEOUT = 30  # seconds
 
 app = Flask(__name__)
+AI_API_KEY = os.environ.get("AI_API_KEY")
+
+def require_api_key(func):
+    @wraps(func)
+    def wrapper(*args, **kwargs):
+        provided_key = request.headers.get("X-API-Key", "")
+
+        if not secrets.compare_digest(provided_key, AI_API_KEY):
+            print("AI authentication failed: key missing or mismatch")
+            return jsonify({
+                "error": "Unauthorized access",
+                "status": "error"
+            }), 401
+
+        return func(*args, **kwargs)
+
+    return wrapper
 
 def retry_on_failure(max_retries=MAX_RETRIES, delay=RETRY_DELAY):
     def decorator(func):
@@ -71,6 +90,7 @@ def analyze_text(text):
         raise Exception(f"Error analyzing text: {str(e)}")
 
 @app.route('/detect', methods=['POST'])
+@require_api_key
 def detect():
     try:
         data = request.get_json()

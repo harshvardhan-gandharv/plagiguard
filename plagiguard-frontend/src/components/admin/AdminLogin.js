@@ -24,7 +24,10 @@ function AdminLogin() {
     setError('');    try {
       console.log('Attempting login with:', { ...formData, password: '[REDACTED]' });
       const response = await api.post('/api/admin/login', formData);
-      console.log('Login response:', response.data);
+      // console.log('Login response:', response.data);
+      console.log('Login response:', JSON.stringify(response.data, null, 2));
+      console.log('Token received:', !!response.data?.token);
+      console.log('Response status:', response.status);
         if (response.data?.token) {
         // Store the admin data including the token
         localStorage.setItem('admin', JSON.stringify({

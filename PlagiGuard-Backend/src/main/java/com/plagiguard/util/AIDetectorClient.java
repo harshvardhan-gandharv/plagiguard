@@ -23,23 +23,35 @@ public class AIDetectorClient {
     // private final String AI_API_URL = "${AI_MODEL}";
     private final String aiDetectorUrl;
     private final RestTemplate restTemplate;
+
+    @Value("${AI_DETECTOR_API_KEY}")
+    private String aiApiKey;
     
     public AIDetectorClient(
         @Value("${AI_MODEL:}") String aiDetectorUrl,
         RestTemplate restTemplate
-    ) {
-        // Use the constant if not running locally
-        if (aiDetectorUrl.startsWith("http")) {
-            this.aiDetectorUrl = aiDetectorUrl + "/detect";
-        } else {
-            this.aiDetectorUrl = aiDetectorUrl + "/detect";
-        }
-        this.restTemplate = restTemplate;
-    }
+    ){
+    this.aiDetectorUrl = aiDetectorUrl.replaceAll("/+$", "") + "/detect";
+    this.restTemplate = restTemplate;
+}
+
+// {
+    //     // Use the constant if not running locally
+    //     if (aiDetectorUrl.startsWith("http")) {
+    //         this.aiDetectorUrl = aiDetectorUrl + "/detect";
+    //     } else {
+    //         this.aiDetectorUrl = aiDetectorUrl + "/detect";
+    //     }
+    //     this.restTemplate = restTemplate;
+    // }
     
     public JSONObject checkAIContent(String text) {
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
+        headers.set("X-API-Key", aiApiKey);
+        if (aiApiKey == null || aiApiKey.isBlank()) {
+        throw new RuntimeException("AI detector API key is not configured");
+}
         
         JSONObject request = new JSONObject();
         request.put("text", text);
