@@ -148,7 +148,7 @@ public class AdminController {    private static final Logger LOGGER = LoggerFac
             response.put("email", admin.getEmail());
             response.put("role", admin.getRole());
             response.put("lastLogin", admin.getLastLogin());
-            response.put("password", admin.getPassword()); // Do not return password
+            // response.put("password", admin.getPassword()); // Do not return password
             LOGGER.debug("Generated token for admin: {}", admin.getUsername());
             response.put("token", token);
             LOGGER.info("Login successful for admin: {}", admin.getUsername());
